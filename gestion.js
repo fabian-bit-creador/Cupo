@@ -61,7 +61,11 @@ function drawOperations() {
   const rows = ledger
     .filter((r) => r.site === site.id && dayString(r.start) === date)
     .sort((a, b) => a.start - b.start);
+  const filter = site.id + '/' + date;
+  const scrollPosition = $('#opBody').dataset.filter === filter ? $('.opRows')?.scrollTop || 0 : 0;
+  $('#opBody').dataset.filter = filter;
   const valid = rows.filter((r) => r.event !== 'cancel');
+  const cancelled = rows.length - valid.length;
   const exited = valid.filter((r) => r.event === 'exit');
   const estimated = valid.filter((r) => r.event === 'book' && r.end);
   const open = valid.length - exited.length - estimated.length;
@@ -80,9 +84,9 @@ function drawOperations() {
   $('#opBody').innerHTML = `
     <div class="metrics">
       ${kpi('Libres ahora', free[0] + free[1] + ' de 48', `Piso -1 · ${free[0]}  /  Piso -2 · ${free[1]}`)}
-      ${kpi('Reservas sin cancelar', valid.length, `${rows.length - valid.length} canceladas`)}
+      ${kpi('Reservas sin cancelar', valid.length, `${cancelled} ${cancelled === 1 ? 'cancelada' : 'canceladas'}`)}
       ${kpi('Monto estimado', sum(estimated, 'price'), `${estimated.length} con duración`)}
-      ${kpi('Caja simulada', sum(exited, 'amount'), `${exited.length} salidas registradas`)}
+      ${kpi('Caja simulada', sum(exited, 'amount'), `${exited.length} ${exited.length === 1 ? 'salida registrada' : 'salidas registradas'}`)}
     </div>
     <div class="chart">
       <div class="line"><h3>Movimientos del día</h3><span class="tiny">${date ? labelDate(date) : 'Elige una fecha'}</span></div>
@@ -91,7 +95,7 @@ function drawOperations() {
           ? `<div class="opRows">${rows
               .map(
                 (r) => `<div class="movement">
-        <div><strong>${esc(r.spot)} · Piso -${esc(r.floor)}</strong><small>${clock(r.start)} ${r.end ? '– ' + endTime(r) : ''}</small></div>
+        <div><strong>${esc(r.spot)} · Piso -${esc(r.floor)}</strong><small>${clock(r.start)} ${r.exitTime ? '– ' + clock(r.exitTime) + (dayString(r.exitTime) === date ? '' : ' · ' + dateShort(r.exitTime)) : r.end ? '– ' + endTime(r) : ''}</small></div>
         <span class="${r.event === 'exit' ? 'open' : r.event === 'cancel' ? 'danger' : ''}">${movementState(r, now)}</span>
         <strong>${cost(r)}</strong></div>`,
               )
@@ -101,7 +105,8 @@ function drawOperations() {
             '<p>No hay reservas locales para este día. Prueba una reserva o cambia la fecha de llegada.</p></div>'
       }
     </div>
-    <div class="notice"><strong>Solo simulaciones de este navegador</strong><br>La caja suma las salidas registradas de reservas sin duración, agrupadas por fecha de llegada. Las reservas con duración son estimaciones, incluso si el plazo ya terminó. Quedan ${open} sin duración ni salida. Sin cobros reales.</div>`;
+    <div class="notice"><strong>Solo simulaciones de este navegador</strong><br>La caja suma las salidas registradas de reservas sin duración, agrupadas por fecha de llegada. Las reservas con duración son estimaciones, incluso si el plazo ya terminó. Hay ${open} ${open === 1 ? 'reserva sin duración ni salida' : 'reservas sin duración ni salida'}. Sin cobros reales.</div>`;
+  if ($('.opRows')) $('.opRows').scrollTop = scrollPosition;
   $('#opExport').disabled = !rows.length;
   $('#opExport').onclick = () =>
     exportTable('Cupo-reservas-' + site.id + '-' + date, [
