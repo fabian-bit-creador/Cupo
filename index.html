@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1012">
+<meta name="robots" content="noindex,nofollow">
+<title>Cupo — Estacionamientos en Santiago</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="shell top">
+<button class="brand" data-do="home" aria-label="Cupo, inicio"><img alt="" src="assets/logo.svg">Cupo</button>
+<nav aria-label="Navegación principal">
+<button data-do="explore" class="current"><i data-ico="map"></i> Explorar</button>
+<button data-do="mine"><i data-ico="calendar-check"></i> Mis reservas<span id="counter"></span></button>
+<button data-do="favorites"><i data-ico="heart"></i> Favoritos</button>
+</nav>
+<div class="actions">
+<button class="mobileMap btn outline" data-do="explore"><i data-ico="search"></i> Buscar</button>
+<button class="bizLink" data-do="business">Para empresas <i data-ico="arrow-up-right"></i></button>
+<button data-do="help" class="icon help" aria-label="Cómo funciona"><i data-ico="circle-help"></i></button>
+<button data-do="menu" class="icon menu" aria-label="Menú"><i data-ico="menu"></i></button>
+</div>
+</div></header>
+<main>
+<section class="skyline" aria-label="Estacionamiento">
+<div class="shell" id="intro"></div>
+</section>
+<div class="shell workspace">
+<section class="lot" aria-label="Plano de estacionamiento">
+<div class="tools">
+<div class="levels"><h2>Elige tu cupo</h2><span id="availability" aria-live="polite"></span></div>
+<div class="mapControls">
+<button id="floor" class="btn outline" data-do="floor"></button>
+<button class="icon outline expand" data-do="expand" aria-label="Ampliar plano" title="Ampliar plano"><i data-ico="maximize"></i></button>
+</div></div>
+<div class="stage">
+<div class="scroll"><div id="map"></div></div>
+<div id="spotList" hidden></div>
+</div>
+<div class="legend">
+<div class="key"><span><b class="dot free"></b>Libre</span><span><b class="dot full"></b>Ocupado</span><span><b class="dot chosen"></b>Seleccionado</span></div>
+<button data-do="list" class="listBtn"><i data-ico="list"></i> Ver lista</button>
+</div>
+<div class="mobileHint"><button data-do="prev" class="icon" aria-label="Desplazar a la izquierda"><i data-ico="arrow-left"></i></button><div class="track"><span></span></div><button data-do="next" class="icon" aria-label="Desplazar a la derecha"><i data-ico="arrow-right"></i></button></div>
+</section>
+<section id="summary" aria-label="Tu reserva" aria-live="polite"></section>
+</div>
+</main>
+<footer class="shell"><div class="footnote"><span class="demo">DEMO</span> Datos simulados · Sin cobros ni reservas reales</div><button data-do="help">¿Cómo funciona? <i data-ico="arrow-up-right"></i></button></footer>
+<dialog id="modal"><div id="content"></div></dialog>
+<div role="status" id="toast"></div>
+<script src="icons.js"></script>
+<script src="app.js"></script>
+<script src="red.js"></script>
+<script src="informes.js"></script>
+<script>startApp()</script>
+</body></html>
