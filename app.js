@@ -104,6 +104,7 @@ function show(title, html, kind = '') {
 }
 function tile(action, value, title, sub = '', current = false) {
   const glyph = {
+    operations: 'wallet',
     report: 'chart-column',
     rules: 'ticket-percent',
     edit: 'pen-line',
@@ -247,6 +248,7 @@ function business() {
   show(
     'Para empresas',
     `<p><strong>${esc(v.name)}</strong><br>Administra el recinto y consulta sus estadísticas.</p>
+  ${tile('operations', '', 'Reservas y caja', 'Movimientos, estimaciones y salidas por día')}
   ${tile('report', '', 'Informe de afluencia', 'Horas, fechas y temporadas de mayor uso')}
   ${tile('rules', '', 'Tarifas y descuentos', 'Anticipación y horarios de baja demanda')}
   ${tile('edit', '', 'Personalizar mi página', 'Nombre, dirección, precio y oferta')}
@@ -286,14 +288,15 @@ function setCustom(site) {
 }
 function manage() {
   const f = floor;
+  const holdsReservation = (s) => active().some((b) => b.id === v.id && b.spot === s.id);
   show(
     'Administrar cupos',
-    `<p>${esc(v.name)} · Piso -${f}. Pulsa un cupo para bloquearlo o liberarlo en este navegador. Los autos de la foto son fijos. Los bloqueos manuales aplican a todos los horarios.</p>
+    `<p>${esc(v.name)} · Piso -${f}. Pulsa un cupo para bloquearlo o liberarlo en este navegador. Los autos de la foto son fijos. Un bloqueo aplica a todos los horarios. Los cupos con reservas vigentes o futuras están protegidos.</p>
   <div class="controls">${getSpaces()
     .spaces.filter((s) => !s.car)
     .map(
       (s) =>
-        `<button class="btn outline ${s.free ? 'highlight' : 'danger'}" ${s.booked || (s.closed && !blocked[v.id]?.includes(s.id)) ? 'disabled' : ''} data-do="toggle" data-val="${s.id}">${s.id} · ${s.booked ? 'Reserva' : s.closed ? (blocked[v.id]?.includes(s.id) ? 'Bloqueado' : 'Asignado') : 'Libre'}</button>`,
+        `<button class="btn outline ${s.free ? 'highlight' : 'danger'}" ${holdsReservation(s) || (s.closed && !blocked[v.id]?.includes(s.id)) ? 'disabled' : ''} data-do="toggle" data-val="${s.id}">${s.id} · ${holdsReservation(s) ? 'Reserva' : s.closed ? (blocked[v.id]?.includes(s.id) ? 'Bloqueado' : 'Asignado') : 'Libre'}</button>`,
     )
     .join('')}</div>
   <button class="btn outline" data-do="other">Administrar piso -${3 - f}</button>${primary('close', 'Ver plano')}`,
@@ -349,6 +352,7 @@ function loadSite() {
   if (id === 'mapa') explore();
   if (id === 'favoritos') favorites();
   if (id === 'reservas') mine();
+  if (id === 'gestion') operations();
   if (id === 'informes') report();
   if (id === 'precios') rules();
 }
@@ -460,14 +464,16 @@ const handlers = {
       '¿Cancelar reserva?',
       `<p>El cupo volverá a estar disponible en la simulación.</p><button class="btn outline danger" data-do="remove" data-val="${id}">Sí, cancelar reserva</button><button class="btn primary" data-do="mine">Conservar reserva</button>`,
     ),
-  remove: (id) => {
+  remove: (id, exitTime = null) => {
     const b = bookings.find((b) => bookingId(b) === id);
+    if (!b) return mine();
+    recordBooking(b, exitTime === null ? 'cancel' : 'exit', exitTime);
     bookings = bookings.filter((b) => bookingId(b) !== id);
     write('bookings', bookings);
     if (b?.id === v.id && b.floor === floor) selected = b.spot;
     modal.close();
     render(true);
-    toast('Reserva cancelada');
+    toast(exitTime === null ? 'Reserva cancelada' : 'Salida registrada · Cupo liberado');
   },
   copy: async () => {
     const input = $('#sharelink');
@@ -489,6 +495,7 @@ const handlers = {
     manage();
   },
   toggle: (id) => {
+    if (active().some((b) => b.id === v.id && b.spot === id)) return manage();
     const set = new Set(blocked[v.id]);
     if (set.has(id)) set.delete(id);
     else set.add(id);
@@ -515,11 +522,14 @@ window.addEventListener('storage', () => {
   bookings = read('bookings', []);
   blocked = read('blocked', {});
   policies = read('policies', {});
+  ledger = read('ledger', []);
   render();
+  if (modal.open && $('#opBody')) drawOperations();
   if (modal.open && $('#city')) updateResults();
 });
 function startApp() {
   setInterval(() => {
+    if (modal.open && $('#opBody')) drawOperations();
     const expired = arrivalAt && arrivalAt < Date.now();
     if (expired) arrivalAt = 0;
     if (expired || active().length !== bookings.length) {

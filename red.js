@@ -313,6 +313,7 @@ function reserve(plate = 'ABCD12') {
     };
     bookings = [b, ...active()];
     write('bookings', bookings);
+    recordBooking(b, 'book');
     duration = n;
     render(true);
     show(
@@ -351,9 +352,14 @@ function mine() {
       : `<div class="empty">${icon('calendar-check')}<h3>Aún no tienes reservas</h3><p>Selecciona un estacionamiento para reservar tu primer cupo.</p></div>${primary('explore', 'Explorar mapa', 'map')}`,
   );
 }
+let exitPreview;
 function mapsLink(s) {
   if (!s?.place) return '';
-  return `<a class="external" target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.place.split(' · ')[0] + ', Región Metropolitana, Chile')}">${icon('map-pin')} Ver sector en Google Maps ${icon('arrow-up-right')}</a>`;
+  const query = encodeURIComponent(s.place.split(' · ')[0] + ', Región Metropolitana, Chile');
+  return `<div class="sectorLinks"><small>Ver el sector de referencia</small><div>
+    <a class="external" target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/?api=1&query=${query}">Google Maps ${icon('arrow-up-right')}</a>
+    <a class="external" target="_blank" rel="noreferrer" href="https://www.waze.com/ul?q=${query}">Waze ${icon('arrow-up-right')}</a>
+    </div></div>`;
 }
 Object.assign(handlers, {
   replan: () => {
@@ -363,16 +369,18 @@ Object.assign(handlers, {
   },
   leave: (id) => {
     const b = active().find((b) => bookingId(b) === id);
-    if (!b) return mine();
-    const minutes = Math.floor((Date.now() - b.start) / MIN);
+    if (!b || b.end || b.start > Date.now()) return mine();
+    exitPreview = { id, at: Date.now() };
+    const { minutes, amount } = exitQuote(b, exitPreview.at);
     show(
       'Registrar salida',
-      `<p>${esc(b.name)} · ${minutes} min completos a ${perMin(b)}</p><div class="notice green">Importe simulado · ${money(Math.round(minutes * b.rate))} CLP</div><button data-do="finish" data-val="${id}" class="btn primary">Liberar cupo</button>`,
+      `<p>${esc(b.name)} · ${minutes} min completos a ${perMin(b)}</p><div class="notice green">Importe simulado · ${money(amount)} CLP</div><button data-do="finish" data-val="${id}" class="btn primary">Liberar cupo</button>`,
     );
   },
   finish: (id) => {
-    handlers.remove(id);
-    toast('Salida registrada · Cupo liberado');
+    if (exitPreview?.id !== id) return mine();
+    handlers.remove(id, exitPreview.at);
+    exitPreview = null;
   },
 });
 

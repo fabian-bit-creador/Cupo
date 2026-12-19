@@ -24,7 +24,7 @@ with sync_playwright() as p:
             page.goto(os.environ.get("BASE_URL", "http://127.0.0.1:3000/"))
 
         def click(k, v=None):
-            q = f'[data-do="{k}"]' + (f'[data-val="{v}"]' if v != None else "")
+            q = f'[data-do="{k}"]' + (f'[data-val="{v}"]' if v is not None else "")
             page.locator(
                 ("dialog " if page.locator("dialog").is_visible() else "") + q
             ).filter(visible=True).first.click()
@@ -61,10 +61,24 @@ with sync_playwright() as p:
         has("#receipt", "Pago al salir")
         page.locator("#booking .primary").click()
         has("dialog", "Reserva simulada")
+        assert page.locator('a[href*="waze.com/ul"]').count() == 1
         click("mine")
         has("dialog", "ABCD12")
         click("leave")
         click("finish")
+        menu("business")
+        click("operations")
+        has("#opBody", "Salida registrada")
+        assert page.locator(".movement").count() == 1
+        assert "ABCD12" not in page.evaluate("JSON.stringify(ledger)")
+        with page.expect_download() as export:
+            page.click("#opExport")
+        content = Path(export.value.path()).read_text(encoding="utf-8-sig")
+        assert "ABCD12" not in content and "Salida registrada" in content
+        assert page.evaluate(
+            "document.querySelector('dialog').scrollWidth<=document.querySelector('dialog').clientWidth"
+        )
+        click("close")
         has("#availability", "11 cupos")
         click("explore")
         page.fill("#search", "Voy al Estadio Nacional mañana a las 20:00")
@@ -93,9 +107,25 @@ with sync_playwright() as p:
         click("arrival")
         page.locator(".choices button").first.click()
         assert page.evaluate("getSpaces().spaces.find(s=>s.id===bookings[0].spot).free")
+        menu("business")
+        click("operations")
+        page.fill("#opDate", tomorrow)
+        has("#opBody", "Programada")
+        has("#opBody", "$960")
+        click("close")
+        menu("business")
+        click("manage")
+        assert page.locator(f'[data-do="toggle"][data-val="{col}"]').is_disabled()
+        click("close")
         menu("mine")
         click("cancel")
         click("remove")
+        menu("business")
+        click("operations")
+        page.fill("#opDate", tomorrow)
+        has("#opBody", "Cancelada")
+        assert "$960" not in page.locator("#opBody").inner_text()
+        click("close")
         click("home")
         has("#intro", "Nueva Lyon")
         menu("business")

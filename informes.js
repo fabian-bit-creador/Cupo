@@ -190,15 +190,6 @@ Object.assign(handlers, {
       ['Fecha', 'Dia', 'Entradas simuladas', ...reportRows[0].bins.map((_, i) => hourLabel(i))],
       ...reportRows.map((r) => [r.date, weekdays[r.day], r.total, ...r.bins]),
     ];
-    const url = URL.createObjectURL(
-      new Blob(['\ufeff' + lines.map((row) => row.join(';')).join('\r\n')], {
-        type: 'text/csv;charset=utf-8',
-      }),
-    );
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'Cupo-demo-' + reportSite.id + '-' + reportEnd + '.csv';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    exportTable('Cupo-demo-' + reportSite.id + '-' + reportEnd, lines);
   },
 });
