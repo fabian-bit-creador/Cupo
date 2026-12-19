@@ -1,0 +1,31 @@
+name: Propuesta de mejora
+description: Definir una necesidad y cómo comprobar que quedó resuelta.
+title: "[Mejora] "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: usuario
+    attributes:
+      label: Quién se beneficia
+      options: ["Conductor", "Personal de acceso", "Administrador del recinto", "Equipo de desarrollo"]
+    validations:
+      required: true
+  - type: textarea
+    id: necesidad
+    attributes:
+      label: Problema y ejemplo de uso
+      description: Describe una situación concreta con datos ficticios.
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Criterios de aceptación
+      placeholder: "- [ ] Se puede completar la tarea en un teléfono de 390 px de ancho."
+    validations:
+      required: true
+  - type: textarea
+    id: dependencias
+    attributes:
+      label: Dependencias y riesgos
+      description: Indica si requiere sensores, autorizaciones, datos de terceros o cambios de privacidad.

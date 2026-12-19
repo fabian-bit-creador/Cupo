@@ -1,0 +1,33 @@
+name: Error en Cupo
+description: Reproducir un problema en el navegador con datos de prueba.
+title: "[Error] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "El repositorio es público. Usa solo patentes de ejemplo y oculta los datos personales de las capturas."
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options: ["Mapa y búsqueda", "Plano y cupos", "Reservas", "Panel de empresas", "Tarifas", "Otro"]
+    validations:
+      required: true
+  - type: input
+    id: entorno
+    attributes:
+      label: Dispositivo, navegador y tamaño de pantalla
+      placeholder: "Android, Chrome, 390 × 844"
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para reproducir
+      description: Incluye el recinto, piso y hora de Santiago si afectan el problema.
+    validations:
+      required: true
+  - type: textarea
+    id: resultado
+    attributes:
+      label: Qué ocurrió y qué esperabas
+    validations:
+      required: true
