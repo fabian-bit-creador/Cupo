@@ -63,7 +63,7 @@ python tests/check.py
 
 En Windows puedes activar el entorno con `.venv\Scripts\Activate.ps1`. En un entorno Linux sin bibliotecas de navegador, Playwright admite `python -m playwright install --with-deps chromium`.
 
-El comando revisa la sintaxis JavaScript, inicia un servidor temporal en la interfaz local, ejecuta pruebas de escritorio y celular y cierra el servidor. Las pruebas usan perfiles temporales de navegador.
+El comando revisa la sintaxis JavaScript, inicia un servidor temporal en la interfaz local, ejecuta pruebas de escritorio y celular y cierra el servidor. También prueba con reloj controlado una reserva de 23:45 que termina al día siguiente, incluida la noche en que Chile adelanta la hora. Las pruebas usan perfiles temporales de navegador.
 
 ## Recursos
 

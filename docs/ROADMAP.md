@@ -22,6 +22,6 @@ Esta lista ordena el trabajo pendiente. Antes de comenzar, busca una [tarea exis
 - [ ] **Google Maps y Waze.** Sustituir las búsquedas de referencia por accesos verificados con cada operador. Probar el destino en ambos servicios. Vincular la página del recinto desde su perfil comercial cuando la categoría lo permita.
 - [ ] **Asistentes de IA.** Publicar disponibilidad con vigencia y precios verificables a través de una API autorizada. Requerir confirmación del usuario y una nueva comprobación de cupo antes de reservar. Medir derivaciones efectivas a otro recinto cuando el primero esté lleno.
 
-## Primera tarea independiente para Claude
+## Tareas independientes para Claude
 
-Añadir una prueba automatizada de una reserva que empieza a las 23:45 en Santiago y termina al día siguiente. Verificar la etiqueta de salida, la disponibilidad al terminar, la fecha que aparece en el CSV y la exclusión de la estimación del total de caja. Trabajar con reloj controlado y datos ficticios. Esta prueba puede realizarse sin contratar servicios externos.
+- [x] **Reserva nocturna.** `tests/reserva_nocturna.py` reserva a las 23:45 en Santiago con término al día siguiente, con reloj controlado y datos ficticios. Verifica la etiqueta de salida, el cupo reservado un minuto antes del fin y libre al terminar, la fecha de llegada en gestión y en el CSV y que la estimación quede fuera de la caja. Repite el caso en la noche en que Chile adelanta la hora, cuando 23:45 más una hora termina a las 01:45.

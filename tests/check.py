@@ -25,12 +25,13 @@ def main():
         env.pop("FILE", None)
         Thread(target=server.serve_forever, daemon=True).start()
         try:
-            subprocess.run(
-                [sys.executable, str(ROOT / "tests/smoke.py")],
-                check=True,
-                env=env,
-                cwd=ROOT,
-            )
+            for test in ("smoke.py", "reserva_nocturna.py"):
+                subprocess.run(
+                    [sys.executable, str(ROOT / "tests" / test)],
+                    check=True,
+                    env=env,
+                    cwd=ROOT,
+                )
         finally:
             server.shutdown()
 

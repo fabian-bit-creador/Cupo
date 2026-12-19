@@ -7,7 +7,7 @@ Cupo es un prototipo web en español de Chile para probar reservas de estacionam
 - Desde la raíz, ejecuta `python3 -m http.server 3000 --bind 127.0.0.1` y visita `http://127.0.0.1:3000/`. La web es estática, sin compilación, paquetes de ejecución ni servidor de negocio.
 - Usa `#mapa`, `#reservas`, `#favoritos`, `#gestion`, `#informes` y `#precios` para probar vistas concretas. La portada corresponde al plano del primer recinto.
 - Para probar una reserva usa `ABCD12`. La gestión se abre en **Para empresas**. Las claves del navegador empiezan con `cupo.v1.`.
-- Para preparar las pruebas, instala `python -m pip install -r tests/requirements.txt` y `python -m playwright install chromium` dentro de un entorno virtual. Necesitas Node.js en el PATH. Corre `python tests/check.py` desde la raíz. Para un servidor ya iniciado, `BASE_URL=http://127.0.0.1:3000/ python tests/smoke.py`.
+- Para preparar las pruebas, instala `python -m pip install -r tests/requirements.txt` y `python -m playwright install chromium` dentro de un entorno virtual. Necesitas Node.js en el PATH. Corre `python tests/check.py` desde la raíz. Para un servidor ya iniciado, `BASE_URL=http://127.0.0.1:3000/ python tests/smoke.py` o `tests/reserva_nocturna.py`.
 
 ## Dónde modificar cada función
 
@@ -21,7 +21,7 @@ Los scripts son clásicos, comparten el ámbito global y se cargan en el orden d
 | `red.js` | Catálogo ampliado, mapa, sugerencias de hora, `quote`, reservas y salidas. La posición en `places` se corresponde con el índice del recinto en `venues`. |
 | `informes.js` | Histórico sintético, filtros, mapa de calor y configuración de descuentos. |
 | `gestion.js` | Registro local sin patentes, resumen por fecha de llegada, cálculo al salir y exportación CSV compartida. |
-| `tests/` | `check.py` verifica sintaxis e inicia el servidor temporal. `smoke.py` recorre la interfaz con Playwright. |
+| `tests/` | `check.py` verifica sintaxis, inicia el servidor temporal y ejecuta cada recorrido. `smoke.py` recorre la interfaz con Playwright. `reserva_nocturna.py` usa reloj controlado para una reserva de 23:45 que termina al día siguiente, también en el cambio al horario de verano. |
 
 ## Reglas del producto que deben seguir cubiertas
 
