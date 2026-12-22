@@ -1,0 +1,215 @@
+@import 'tailwindcss';
+
+/*
+  Lenguaje visual de Cupo: asfalto y pintura vial.
+  - Asfalto: superficies donde se estaciona (portada, planos, barra de reserva).
+  - Hormigón y blanco: superficies de lectura, pensadas para mirar el teléfono al sol.
+  - Azul de señalética: acciones. Lima: lugar libre y marca, solo sobre asfalto.
+  - Amarillo de tope: atención. Rojo: error.
+*/
+@theme {
+  --font-sans: var(--font-overpass), ui-sans-serif, system-ui, sans-serif;
+
+  --color-*: initial;
+  --color-black: #000;
+  --color-white: #fff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-asphalt: #23292d;
+  --color-asphalt-deep: #181d20;
+  --color-asphalt-line: #475157;
+  --color-paint: #f4f6f4;
+  --color-paint-soft: #b9c2c4;
+  --color-lime: #c0fc54;
+  --color-tope: #f5c518;
+
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-signal: var(--signal);
+  --color-signal-hover: var(--signal-hover);
+  --color-signal-ink: var(--signal-ink);
+  --color-signal-wash: var(--signal-wash);
+  --color-free: var(--free);
+  --color-free-wash: var(--free-wash);
+  --color-warn: var(--warn);
+  --color-warn-wash: var(--warn-wash);
+  --color-stop: var(--stop);
+  --color-stop-wash: var(--stop-wash);
+
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.55;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.45;
+  --text-xl: 1.4375rem;
+  --text-xl--line-height: 1.25;
+  --text-2xl: 1.8125rem;
+  --text-2xl--line-height: 1.15;
+  --text-3xl: 2.375rem;
+  --text-3xl--line-height: 1.08;
+  --text-4xl: 3.25rem;
+  --text-4xl--line-height: 1.02;
+  --text-5xl: 4.25rem;
+  --text-5xl--line-height: 0.98;
+
+  --radius-sm: 4px;
+  --radius-md: 7px;
+  --radius-lg: 12px;
+}
+
+:root {
+  color-scheme: light;
+  --page: #edf0ef;
+  --card: #ffffff;
+  --sunken: #e2e7e6;
+  --ink: #1b2124;
+  --soft: #515c61;
+  --line: #d2d9d8;
+  --line-strong: #838f93;
+  --signal: #0b4fa3;
+  --signal-hover: #083d80;
+  --signal-ink: #ffffff;
+  --signal-wash: #e3edf9;
+  --free: #1c6b3a;
+  --free-wash: #def3e3;
+  --warn: #7a5200;
+  --warn-wash: #fdf0c4;
+  --stop: #b3261e;
+  --stop-wash: #fbe5e3;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='claro']) {
+    color-scheme: dark;
+    --page: #14181a;
+    --card: #1e2427;
+    --sunken: #272e32;
+    --ink: #eef2f1;
+    --soft: #aab5b8;
+    --line: #343d41;
+    --line-strong: #758287;
+    --signal: #8dbdf7;
+    --signal-hover: #b2d3fa;
+    --signal-ink: #0d1f33;
+    --signal-wash: #1f3247;
+    --free: #8fdca4;
+    --free-wash: #1d3a28;
+    --warn: #f0cb62;
+    --warn-wash: #3d3214;
+    --stop: #ff9d94;
+    --stop-wash: #47211e;
+  }
+}
+:root[data-theme='oscuro'] {
+  color-scheme: dark;
+  --page: #14181a;
+  --card: #1e2427;
+  --sunken: #272e32;
+  --ink: #eef2f1;
+  --soft: #aab5b8;
+  --line: #343d41;
+  --line-strong: #758287;
+  --signal: #8dbdf7;
+  --signal-hover: #b2d3fa;
+  --signal-ink: #0d1f33;
+  --signal-wash: #1f3247;
+  --free: #8fdca4;
+  --free-wash: #1d3a28;
+  --warn: #f0cb62;
+  --warn-wash: #3d3214;
+  --stop: #ff9d94;
+  --stop-wash: #47211e;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    overflow-wrap: break-word;
+  }
+  h1, h2, h3 {
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  button, [role='button'], select, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible {
+    outline: 3px solid var(--signal);
+    outline-offset: 2px;
+  }
+  .on-asphalt :focus-visible, .on-asphalt:focus-visible { outline-color: var(--color-lime); }
+  .on-asphalt .off-asphalt :focus-visible { outline-color: var(--signal); }
+  ::selection { background: var(--color-lime); color: var(--color-asphalt-deep); }
+}
+
+@layer components {
+  .field {
+    @apply min-h-12 w-full min-w-0 rounded-md border border-line-strong bg-card px-3 py-2 text-base text-ink;
+  }
+  .field[aria-invalid='true'] { border-color: var(--stop); box-shadow: inset 0 0 0 1px var(--stop); }
+  .link { @apply font-semibold text-signal underline decoration-1 underline-offset-4 hover:decoration-2; }
+  .wrap { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+
+  /* Asfalto: grano muy leve, hecho con dos tramas desfasadas. */
+  .asphalt {
+    background-color: var(--color-asphalt);
+    background-image:
+      radial-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1.4px),
+      radial-gradient(rgb(0 0 0 / 0.22) 1px, transparent 1.5px);
+    background-size: 7px 7px, 11px 11px;
+    background-position: 0 0, 3px 5px;
+    color: var(--color-paint);
+  }
+
+  /* Fotografía cenital como mosaico: --col elige la columna y .car-sur la fila inferior. */
+  .tile {
+    background-image: url('/img/cupos.webp');
+    background-repeat: no-repeat;
+    background-size: 1216.5% 286%;
+    background-position: calc((14 + var(--col) * 158.4) / (1922 - 158) * 100%) 4.7%;
+  }
+  .tile-sur { background-position-y: 94.4%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media print {
+  .no-print { display: none !important; }
+}
+
+/* El recorrido se dibuja una vez cuando la persona elige o cambia de lugar. */
+.route {
+  stroke-dasharray: 1;
+  animation: trazar 700ms ease-out both;
+}
+@keyframes trazar {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* Mapa de calor: un solo tono, de claro a intenso, en los dos temas. */
+.heat { background: color-mix(in oklab, var(--signal) var(--v), var(--card)); }
+.heat-strong { color: var(--signal-ink); }
