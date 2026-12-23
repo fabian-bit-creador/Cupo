@@ -13,20 +13,36 @@ concurrency:
   group: cupo-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+
 jobs:
-  recorridos:
+  codigo:
+    name: Código y reglas
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      # Usa el Node.js que trae la imagen de GitHub.
+      - run: node --version && npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+  recorridos:
+    name: Recorridos (${{ matrix.parte }} de 2)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          python-version: '3.12'
-      - name: Instalar navegador de pruebas
-        run: |
-          python -m pip install -r tests/requirements.txt
-          python -m playwright install --with-deps chromium
-      - name: Verificar sintaxis y recorridos en tres pantallas
-        run: python tests/check.py
+          persist-credentials: false
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run e2e -- --trace off --shard=${{ matrix.parte }}/2

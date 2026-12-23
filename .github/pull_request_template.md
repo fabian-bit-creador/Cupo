@@ -4,7 +4,7 @@
 
 ## Verificación
 
-- [ ] Ejecuté `python tests/check.py` y detallo el resultado.
+- [ ] Ejecuté `npm run check` y detallo el resultado.
 - [ ] Si modifiqué la interfaz, revisé la vista móvil y la de escritorio.
 - [ ] Verifiqué que el cambio conserva la distinción entre simulación y servicio real.
 - [ ] Las pruebas y capturas usan datos ficticios, sin credenciales ni datos personales.

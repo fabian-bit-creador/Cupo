@@ -2,9 +2,14 @@
 Thumbs.db
 .env
 .env.*
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/
+.vercel/
 .venv/
 __pycache__/
 *.pyc
-node_modules/
-
-.ruff_cache/
