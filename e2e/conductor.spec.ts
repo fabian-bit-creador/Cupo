@@ -130,6 +130,8 @@ test('guarda recintos y conserva los enlaces antiguos', async ({ page }) => {
   await page.goto('/#el-golf');
   await expect(page).toHaveURL(/\/e\/el-golf$/);
   await page.getByRole('button', { name: 'Guardar', exact: true }).click();
+  // Espera a que quede guardado antes de cambiar de página.
+  await expect(page.getByRole('button', { name: 'Guardado', exact: true })).toBeVisible();
   await page.goto('/#favoritos');
   await expect(page).toHaveURL(/\/guardados$/);
   await expect(page.getByRole('link', { name: 'Parking El Golf' })).toBeVisible();
